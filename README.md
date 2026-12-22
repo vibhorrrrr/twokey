@@ -2,7 +2,7 @@
 
 **The two-person rule for AI agents.** The model proposes. Policy authorises. A person confirms the exact action. The service executes once. An independent verifier checks the result.
 
-[![CI](https://github.com/vibhorrrrr/twokey/actions/workflows/ci.yml/badge.svg)](https://github.com/vibhorrrrr/twokey/actions/workflows/ci.yml)
+[![CI](https://github.com/vibhorrrrr/twokey/actions/workflows/ci.yml/badge.svg)](https://github.com/vibhorrrrr/twokey/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/twokey-agents)](https://pypi.org/project/twokey-agents/) [![Python](https://img.shields.io/pypi/pyversions/twokey-agents)](https://pypi.org/project/twokey-agents/) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 An agent that can call tools can move money, delete data or email customers. Prompt injection, a confused model or a plain bug can make it do the wrong thing, and many agent loops simply run whatever tool call the model emits. twokey sits between the model and your tools so that **no single party, least of all the model, can complete a consequential action alone**.
 
