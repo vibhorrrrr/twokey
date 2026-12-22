@@ -18,8 +18,8 @@ An agent that can call tools can move money, delete data or email customers. Pro
 ## Install
 
 ```bash
-pip install twokey            # core: depends only on pydantic
-pip install "twokey[yaml]"    # to load policies from YAML
+pip install twokey-agents            # core: depends only on pydantic (import as `twokey`)
+pip install "twokey-agents[yaml]"    # to load policies from YAML
 ```
 
 ## Quick start

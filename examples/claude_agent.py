@@ -1,6 +1,6 @@
 """A Claude banking agent behind twokey.
 
-Run:  pip install twokey anthropic
+Run:  pip install twokey-agents anthropic
       ant auth login        # or set ANTHROPIC_API_KEY
       python examples/claude_agent.py "Send 25 euros to bob for lunch"
 

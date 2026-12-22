@@ -34,7 +34,7 @@ class Policy:
         try:
             import yaml
         except ImportError as e:  # pragma: no cover
-            raise ImportError("Policy.from_yaml needs PyYAML: pip install 'twokey[yaml]'") from e
+            raise ImportError("Policy.from_yaml needs PyYAML: pip install 'twokey-agents[yaml]'") from e
         import os
         text = open(text_or_path, encoding="utf8").read() if os.path.exists(text_or_path) else text_or_path
         return cls.from_dict(yaml.safe_load(text) or {})
