@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "twokey-agents"
-version = "0.1.0"
+version = "0.1.1"
 description = "The two-person rule for AI agents: the model proposes, policy authorises, a person confirms the exact action, and an independent verifier checks the result."
 readme = "README.md"
 requires-python = ">=3.10"

@@ -13,4 +13,4 @@ from .verify import Check, Checks
 
 __all__ = ["Args", "Registry", "Tool", "Policy", "Principal", "Run", "Gate", "Decision", "Outcome", "ToolContext",
            "ConfirmError", "Checks", "Check", "Trace", "JsonlSink", "redact", "MemoryStore", "SQLiteStore", "args_hash"]
-__version__ = "0.1.0"
+__version__ = "0.1.1"
