@@ -1,6 +1,6 @@
 """No API key needed: replays a prompt-injected model's proposals through twokey.
 
-    python examples/offline_demo.py
+python examples/offline_demo.py
 """
 
 from twokey import Gate, Principal, Run

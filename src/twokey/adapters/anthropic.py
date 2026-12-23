@@ -21,5 +21,9 @@ def parse_anthropic(message: Any) -> list[Proposal]:
 
 def anthropic_result(proposal: Proposal, decision) -> dict:
     """A ``tool_result`` block for the next user turn."""
-    return {"type": "tool_result", "tool_use_id": proposal.id, "content": json.dumps(decision.for_model(), default=str),
-            "is_error": decision.kind in ("reject", "stop")}
+    return {
+        "type": "tool_result",
+        "tool_use_id": proposal.id,
+        "content": json.dumps(decision.for_model(), default=str),
+        "is_error": decision.kind in ("reject", "stop"),
+    }

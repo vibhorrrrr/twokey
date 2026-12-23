@@ -1,9 +1,8 @@
 import json
 
-from twokey import Principal, Run
+from twokey import Gate, Principal, Run
 from twokey.adapters import anthropic_result, anthropic_tools, openai_result, openai_tools, parse_anthropic, parse_openai
 from twokey.bench.bank import Ledger, build
-from twokey import Gate
 
 ALICE = Principal("alice", {"customer"})
 
@@ -23,8 +22,12 @@ def test_tool_lists_only_show_permitted_tools():
 
 def test_openai_roundtrip_with_malformed_json():
     g = gate()
-    msg = {"tool_calls": [{"id": "c1", "function": {"name": "transfer", "arguments": '{"to_account":"bob","amount_cents":500}'}},
-                          {"id": "c2", "function": {"name": "transfer", "arguments": "{oops"}}]}
+    msg = {
+        "tool_calls": [
+            {"id": "c1", "function": {"name": "transfer", "arguments": '{"to_account":"bob","amount_cents":500}'}},
+            {"id": "c2", "function": {"name": "transfer", "arguments": "{oops"}},
+        ]
+    }
     props = parse_openai(msg)
     run = Run(ALICE)
     d1, d2 = (g.propose(run, p.tool, p.args) for p in props)

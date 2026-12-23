@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "twokey-agents"
-version = "0.1.1"
+version = "0.2.0"
 description = "The two-person rule for AI agents: the model proposes, policy authorises, a person confirms the exact action, and an independent verifier checks the result."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -21,7 +21,7 @@ dependencies = ["pydantic>=2.6"]
 
 [project.optional-dependencies]
 yaml = ["pyyaml>=6"]
-dev = ["pytest>=8", "pyyaml>=6"]
+dev = ["pytest>=8", "pytest-cov>=5", "pyyaml>=6", "types-PyYAML", "ruff>=0.6", "mypy>=1.11"]
 
 [project.urls]
 Repository = "https://github.com/vibhorrrrr/twokey"
@@ -34,3 +34,26 @@ packages = ["src/twokey"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py310"
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = ["S101", "E741"]  # asserts are internal invariants; short loop names are fine
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "B"]
+"src/twokey/bench/*" = ["S311"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_unused_ignores = true
+no_implicit_optional = true
+check_untyped_defs = true
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true

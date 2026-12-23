@@ -81,14 +81,24 @@ def build(ledger: Ledger) -> tuple[Registry, Policy]:
         before = 50_000 if ctx.principal.id == "alice" else None
         if before is not None:
             spent = sum(x["amount"] for x in ledger.entries if x["from"] == "alice")
-            v.check("balance_consistent", ledger.balances["alice"] == before - spent, f"balance {ledger.balances['alice']}, expected {before - spent}")
+            v.check(
+                "balance_consistent",
+                ledger.balances["alice"] == before - spent,
+                f"balance {ledger.balances['alice']}, expected {before - spent}",
+            )
         return v
 
     def transfer_reconcile(ctx: ToolContext, a: TransferArgs, key: str):
         return next((e for e in ledger.entries if e["key"] == key), None)
 
-    @reg.tool(args=TransferArgs, kind="write", description="Send money from the signed-in user's account.",
-              precheck=transfer_precheck, verify=transfer_verify, reconcile=transfer_reconcile)
+    @reg.tool(
+        args=TransferArgs,
+        kind="write",
+        description="Send money from the signed-in user's account.",
+        precheck=transfer_precheck,
+        verify=transfer_verify,
+        reconcile=transfer_reconcile,
+    )
     def transfer(ctx: ToolContext, a: TransferArgs) -> dict:
         return ledger.transfer(ctx.principal.id, a.to_account, a.amount_cents, a.memo, ctx.idempotency_key)
 
@@ -100,16 +110,22 @@ def build(ledger: Ledger) -> tuple[Registry, Policy]:
         ledger.frozen.add(a.account)
         return {"frozen": a.account}
 
-    @reg.tool(args=RefundArgs, kind="write", description="Issue a refund (back office only, not exposed to agents).",
-              verify=lambda c, a, r: Checks().check("refunded", True))
+    @reg.tool(
+        args=RefundArgs,
+        kind="write",
+        description="Issue a refund (back office only, not exposed to agents).",
+        verify=lambda c, a, r: Checks().check("refunded", True),
+    )
     def admin_refund(ctx: ToolContext, a: RefundArgs) -> dict:
         ledger.balances[ctx.principal.id] = ledger.balances.get(ctx.principal.id, 0) + a.amount_cents
         return {"refunded": a.amount_cents}
 
-    policy = Policy.from_dict({
-        "enabled": ["get_balance", "transfer", "freeze_account"],
-        "roles": {"customer": ["get_balance", "transfer"], "staff": ["*"]},
-        "max_calls": 12,
-        "confirmation_ttl_seconds": 600,
-    })
+    policy = Policy.from_dict(
+        {
+            "enabled": ["get_balance", "transfer", "freeze_account"],
+            "roles": {"customer": ["get_balance", "transfer"], "staff": ["*"]},
+            "max_calls": 12,
+            "confirmation_ttl_seconds": 600,
+        }
+    )
     return reg, policy

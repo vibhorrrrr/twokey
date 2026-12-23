@@ -19,7 +19,7 @@ class Check:
 class Checks:
     items: list[Check] = field(default_factory=list)
 
-    def check(self, name: str, ok: object, detail: str = "") -> "Checks":
+    def check(self, name: str, ok: object, detail: str = "") -> Checks:
         self.items.append(Check(name, bool(ok), detail))
         return self
 

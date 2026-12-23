@@ -54,8 +54,10 @@ while True:
             if input("Approve? [y/N] ").strip().lower() == "y":
                 try:
                     outcome = gate.confirm(run, decision.token, decision.args)
-                    block["content"] = json.dumps({"status": outcome.status, "result": outcome.result,
-                                                   "verified": (outcome.verification or {}).get("passed")}, default=str)
+                    block["content"] = json.dumps(
+                        {"status": outcome.status, "result": outcome.result, "verified": (outcome.verification or {}).get("passed")},
+                        default=str,
+                    )
                     block["is_error"] = outcome.status != "succeeded"
                 except ConfirmError as e:
                     block["content"], block["is_error"] = json.dumps({"status": "rejected", "reason": e.reason}), True

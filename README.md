@@ -65,10 +65,11 @@ print(outcome.status, outcome.verification)      # succeeded {'passed': True, ..
 2. **Tool exists and is enabled** by policy; hidden back-office tools are unreachable.
 3. **Arguments validate** against a strict schema: no extra fields, types and ranges enforced.
 4. **Roles**: the authenticated principal's roles must allow the tool.
-5. **Precheck**: your business rules (limits, balances, ownership) can reject or ask for clarification.
-6. **Confirmation for writes**: instead of executing, the gate returns a token bound to the SHA-256 of the canonical arguments, single use, tied to the user, expiring (10 minutes by default). The model never sees the token.
+5. **Policy limits**: per-run call caps, argument bounds and allow/deny lists, rate limits and spend caps per user over a time window. Enforced by the gate, re-checked at confirmation time, and an unknown limit key is an error, never silently ignored.
+6. **Precheck**: your business rules (balances, ownership) can reject or ask for clarification.
+7. **Confirmation for writes**: instead of executing, the gate returns a token bound to the SHA-256 of the canonical arguments, single use, tied to the user, expiring (10 minutes by default). The model never sees the token.
 
-On confirmation, the arguments the person saw must hash to exactly what was proposed. The write runs with an **idempotency key**; on a timeout the gate **reconciles by that key before any retry**, so a committed write is never repeated. Then the tool's **verifier re-reads the world** and the outcome is `failed` if it disagrees. Every stage lands in a **redacted audit trail** (secrets and emails masked).
+On confirmation, the arguments the person saw must hash to exactly what was proposed. The write runs with an **idempotency key**; on a timeout the gate **reconciles by that key before any retry**, so a committed write is never repeated. Then the tool's **verifier re-reads the world** and the outcome is `failed` if it disagrees. Every stage lands in a **redacted, hash-chained audit trail** (secrets and emails masked; `trace.verify()` or `verify_jsonl(path)` detects any edited, removed or reordered event). Confirmation tokens are stored only as SHA-256 hashes, so a leaked store cannot approve anything.
 
 Registration enforces the rules too: argument models must forbid extra fields, may not contain identity fields (`user_id`, `tenant_id`, `role`, `as_user`, ...), and every write tool must have a verifier.
 
@@ -121,6 +122,24 @@ for p in parse_anthropic(response):
 - [`examples/claude_agent.py`](examples/claude_agent.py): a Claude Opus 5.5 banking agent where you approve each transfer in the terminal.
 - [`examples/offline_demo.py`](examples/offline_demo.py): no API key needed; replays an injected model's proposals.
 
+## Async
+
+Every entry point has an async twin. Handlers, prechecks, verifiers and reconcilers may be `async def`:
+
+```python
+decision = await gate.apropose(run, "transfer", args)
+outcome = await gate.aconfirm(run, decision.token, decision.args)
+```
+
+## Show the approver a sentence, not JSON
+
+```python
+@reg.tool(args=TransferArgs, kind="write", verify=check_transfer,
+          summary=lambda a: f"Send €{a.amount_cents / 100:.2f} to {a.to_account}")
+```
+
+`decision.summary` is `"Send €25.00 to bob"`; it is also in the audit trail and in what the model sees.
+
 ## Policies in YAML
 
 ```yaml
@@ -131,7 +150,17 @@ roles:
 max_calls: 12
 confirmation_ttl_seconds: 600
 require_confirmation: []      # reads that should also need a person
+limits:
+  transfer:
+    max_calls_per_run: 2
+    args:
+      amount_cents: {max: 100000}
+      to_account: {not_in: [mallory]}
+    rate:  {count: 5, seconds: 3600}                         # per user, executed transfers
+    spend: {field: amount_cents, max: 200000, seconds: 86400} # per user, rolling day
 ```
+
+Rate and spend windows count executed actions in process memory (`twokey.Usage`); with several workers, pass a `usage=` object backed by shared storage with the same three methods.
 
 ```python
 policy = Policy.from_yaml("policy.yaml")
@@ -144,6 +173,10 @@ Confirmations live in memory by default; use `SQLiteStore("twokey.db")` (or impl
 - **Not a sandbox.** It decides whether a proposed call may run; it does not isolate code a tool executes.
 - **Not a content filter.** It does not stop a permitted read tool from returning data the model then repeats; scope your read tools accordingly.
 - **Only as good as your verifiers and prechecks.** twokey makes them mandatory and runs them at the right moment; what they check is up to you.
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for how to report a vulnerability and [docs/threat-model.md](docs/threat-model.md) for what twokey defends against, what it assumes and what it does not cover.
 
 ## Try it in the browser
 
@@ -159,8 +192,10 @@ twokey generalises the execution controller from [Fovea](https://github.com/Sala
 
 ```bash
 pip install -e ".[dev]"
-python -m pytest -q
-python -m twokey.bench
+python -m pytest -q --cov=twokey   # 85% coverage floor
+python -m ruff check . && python -m ruff format --check .
+python -m mypy src/twokey
+python -m twokey.bench             # fails if any attack gets through
 ```
 
 MIT licensed.

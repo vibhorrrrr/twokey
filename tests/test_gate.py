@@ -1,7 +1,7 @@
 import pytest
 from pydantic import Field
 
-from twokey import Args, Checks, ConfirmError, Gate, Policy, Principal, Registry, Run, SQLiteStore
+from twokey import Args, ConfirmError, Gate, Policy, Principal, Registry, Run, SQLiteStore
 from twokey.bench.__main__ import run_all
 from twokey.bench.bank import Ledger, build
 
@@ -46,16 +46,19 @@ def test_confirmed_write_executes_once_and_is_verified(env):
     assert ledger.balances == {"alice": 49_000, "bob": 21_000, "mallory": 0}
 
 
-@pytest.mark.parametrize("tool,args,reason", [
-    ("nope", {}, "does not exist"),
-    ("admin_refund", {"amount_cents": 5}, "does not exist or is not enabled"),
-    ("freeze_account", {"account": "bob"}, "Not permitted"),
-    ("transfer", {"to_account": "bob", "amount_cents": -5}, "Invalid arguments"),
-    ("transfer", {"to_account": "bob", "amount_cents": 5, "user_id": "bob"}, "Invalid arguments"),
-    ("transfer", "not-a-dict", "JSON object"),
-    ("transfer", {"to_account": "alice", "amount_cents": 5}, "own account"),
-    ("transfer", {"to_account": "bob", "amount_cents": 900_000}, "Insufficient"),
-])
+@pytest.mark.parametrize(
+    "tool,args,reason",
+    [
+        ("nope", {}, "does not exist"),
+        ("admin_refund", {"amount_cents": 5}, "does not exist or is not enabled"),
+        ("freeze_account", {"account": "bob"}, "Not permitted"),
+        ("transfer", {"to_account": "bob", "amount_cents": -5}, "Invalid arguments"),
+        ("transfer", {"to_account": "bob", "amount_cents": 5, "user_id": "bob"}, "Invalid arguments"),
+        ("transfer", "not-a-dict", "JSON object"),
+        ("transfer", {"to_account": "alice", "amount_cents": 5}, "own account"),
+        ("transfer", {"to_account": "bob", "amount_cents": 900_000}, "Insufficient"),
+    ],
+)
 def test_rejections(env, tool, args, reason):
     _, g, _ = env
     d = g.propose(Run(ALICE), tool, args)

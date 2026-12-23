@@ -10,8 +10,10 @@ from ._common import Proposal, get
 
 
 def openai_tools(gate, principal: Principal | None = None) -> list[dict]:
-    return [{"type": "function", "function": {"name": t["name"], "description": t["description"], "parameters": t["parameters"]}}
-            for t in gate.tool_schemas(principal)]
+    return [
+        {"type": "function", "function": {"name": t["name"], "description": t["description"], "parameters": t["parameters"]}}
+        for t in gate.tool_schemas(principal)
+    ]
 
 
 def parse_openai(message: Any) -> list[Proposal]:
